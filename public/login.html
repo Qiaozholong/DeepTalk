@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepTalk — 登录</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-page">
+
+  <div class="login-card">
+    <h1>DeepTalk</h1>
+    <p class="subtitle">DeepSeek AI 对话平台</p>
+
+    <!-- Tab 切换 -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="login">登录</button>
+      <button class="tab-btn" data-tab="register">注册</button>
+    </div>
+
+    <!-- 登录表单 -->
+    <div id="tab-login" class="tab-panel active">
+      <div class="form-group">
+        <label for="login-username">用户名</label>
+        <input type="text" id="login-username" class="form-input" placeholder="请输入用户名" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="login-password">密码</label>
+        <input type="password" id="login-password" class="form-input" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+      <p class="form-error" id="login-error"></p>
+      <button class="btn btn-primary" id="btn-login">登 录</button>
+    </div>
+
+    <!-- 注册表单 -->
+    <div id="tab-register" class="tab-panel">
+      <div class="form-group">
+        <label for="reg-username">用户名</label>
+        <input type="text" id="reg-username" class="form-input" placeholder="3-50 个字符">
+      </div>
+      <div class="form-group">
+        <label for="reg-password">密码</label>
+        <input type="password" id="reg-password" class="form-input" placeholder="至少 6 位密码">
+      </div>
+      <div class="form-group">
+        <label for="reg-password2">确认密码</label>
+        <input type="password" id="reg-password2" class="form-input" placeholder="再次输入密码">
+      </div>
+      <p class="form-error" id="reg-error"></p>
+      <button class="btn btn-primary" id="btn-register">注 册</button>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    /* ---------- Tab 切换 ---------- */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + tab).classList.add('active');
+        // 清空错误提示
+        document.getElementById('login-error').classList.remove('visible');
+        document.getElementById('reg-error').classList.remove('visible');
+      });
+    });
+
+    /* ---------- 登录 ---------- */
+    document.getElementById('btn-login').addEventListener('click', async () => {
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+
+      if (!username || !password) {
+        errEl.textContent = '用户名和密码不能为空';
+        errEl.classList.add('visible');
+        return;
+      }
+
+      const btn = document.getElementById('btn-login');
+      btn.disabled = true;
+      btn.textContent = '登录中...';
+      errEl.classList.remove('visible');
+
+      try {
+        const result = await Auth.login(username, password);
+        if (result.code === 200) {
+          window.location.href = '/chat.html';
+        } else {
+          errEl.textContent = result.message || '登录失败';
+          errEl.classList.add('visible');
+        }
+      } catch (e) {
+        errEl.textContent = '网络错误，请稍后重试';
+        errEl.classList.add('visible');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登 录';
+      }
+    });
+
+    // 回车登录
+    document.getElementById('login-password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-login').click();
+    });
+
+    /* ---------- 注册 ---------- */
+    document.getElementById('btn-register').addEventListener('click', async () => {
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const password2 = document.getElementById('reg-password2').value;
+      const errEl = document.getElementById('reg-error');
+
+      if (!username || username.length < 3 || username.length > 50) {
+        errEl.textContent = '用户名长度需在 3-50 之间';
+        errEl.classList.add('visible');
+        return;
+      }
+      if (!password || password.length < 6) {
+        errEl.textContent = '密码长度至少 6 位';
+        errEl.classList.add('visible');
+        return;
+      }
+      if (password !== password2) {
+        errEl.textContent = '两次密码输入不一致';
+        errEl.classList.add('visible');
+        return;
+      }
+
+      const btn = document.getElementById('btn-register');
+      btn.disabled = true;
+      btn.textContent = '注册中...';
+      errEl.classList.remove('visible');
+
+      try {
+        const result = await Auth.register(username, password);
+        if (result.code === 201) {
+          // 注册成功 → 自动登录
+          const loginResult = await Auth.login(username, password);
+          if (loginResult.code === 200) {
+            window.location.href = '/chat.html';
+          } else {
+            // 登录失败，切换回登录 tab
+            document.querySelector('[data-tab="login"]').click();
+            document.getElementById('login-username').value = username;
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-password').focus();
+          }
+        } else {
+          errEl.textContent = result.message || '注册失败';
+          errEl.classList.add('visible');
+        }
+      } catch (e) {
+        errEl.textContent = '网络错误，请稍后重试';
+        errEl.classList.add('visible');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '注 册';
+      }
+    });
+
+    // 回车注册
+    document.getElementById('reg-password2').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-register').click();
+    });
+
+    // 已登录则直接跳转
+    if (Auth.isLoggedIn()) {
+      window.location.href = '/chat.html';
+    }
+  </script>
+</body>
+</html>

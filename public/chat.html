@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepTalk</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="chat-layout">
+
+    <!-- 移动端遮罩 -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    <!-- ========== 侧边栏 ========== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>DeepTalk</h2>
+        <div class="sidebar-actions">
+          <button class="btn btn-sm btn-icon menu-close-btn" id="menu-btn" title="关闭菜单">&#10005;</button>
+        </div>
+      </div>
+
+      <div class="user-info">
+        <span class="user-name" id="user-name"></span>
+        <button class="btn btn-sm" id="btn-logout" title="退出登录">退出</button>
+      </div>
+
+      <nav class="conv-list" id="conv-list">
+        <!-- 对话列表由 JS 动态渲染 -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary" id="btn-new-conv">
+          + 新建对话
+        </button>
+        <button class="btn" id="btn-settings" style="margin-top:6px;width:100%;justify-content:flex-start;">
+          设置
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========== 主聊天区 ========== -->
+    <main class="main-area">
+      <!-- 顶部栏 -->
+      <header class="chat-header" id="chat-header" style="display:none;">
+        <div class="chat-title-area">
+          <button class="btn btn-sm btn-icon menu-toggle-btn" id="menu-btn-mobile">&#9776;</button>
+          <h3 id="chat-title">DeepTalk</h3>
+        </div>
+        <div class="chat-header-right">
+          <select id="model-select" class="model-select">
+            <option value="deepseek-v4-flash">deepseek-v4-flash</option>
+            <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+          </select>
+          <select id="effort-select" class="model-select" title="思维深度">
+            <option value="low">快速</option>
+            <option value="medium" selected>平衡</option>
+            <option value="high">深度</option>
+          </select>
+          <button class="btn btn-sm" id="btn-export" title="导出对话">导出</button>
+          <button class="btn btn-sm" id="btn-go-settings" title="设置">设置</button>
+        </div>
+      </header>
+
+      <!-- 引导条 -- 默认折叠 -->
+      <div class="prompt-guide" id="prompt-guide" style="display:none;">
+        <span class="prompt-label" id="prompt-source-label">全局默认 Prompt</span>
+        <span class="prompt-toggle">&#9660;</span>
+        <span class="prompt-actions" id="prompt-actions">
+          <button class="btn btn-sm" id="btn-edit-prompt">编辑</button>
+          <button class="btn btn-sm" id="btn-reset-prompt" style="display:none;">恢复全局</button>
+        </span>
+      </div>
+
+      <!-- 消息区 -->
+      <div class="messages-container" id="messages-container">
+        <div class="empty-state" id="empty-state">
+          <h3>DeepTalk</h3>
+          <p>新建或选择一个对话，开始与 DeepSeek AI 交流</p>
+        </div>
+      </div>
+
+      <!-- 输入区 -->
+      <div class="input-area">
+        <div class="input-row">
+          <textarea
+            id="message-input"
+            rows="1"
+            placeholder="输入消息... (Enter 发送, Shift+Enter 换行)"
+          ></textarea>
+          <button class="btn btn-primary btn-send" id="send-btn" title="发送">
+            &#10132;
+          </button>
+        </div>
+        <div class="token-info" id="token-info"></div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeepTalk 设置</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="settings-page">
+    <!-- 顶栏 -->
+    <div class="settings-header">
+      <a href="/chat.html" class="btn btn-sm">&larr; 返回聊天</a>
+      <h1>DeepTalk 设置</h1>
+      <div></div>
+    </div>
+
+    <div class="settings-content">
+
+      <!-- API 密钥 -->
+      <div class="settings-card">
+        <div class="card-title">API 密钥</div>
+        <div class="form-group">
+          <label>密钥</label>
+          <div class="input-with-icon">
+            <input type="password" class="form-input" id="api-key-input" placeholder="sk-...">
+            <button type="button" class="btn btn-sm toggle-vis" id="toggle-key-vis">显示</button>
+          </div>
+          <span class="form-hint">格式：sk- 开头</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn" id="btn-test-connection">测试连接</button>
+          <button class="btn btn-primary" id="btn-save-apikey">保存</button>
+        </div>
+        <div class="card-status" id="api-key-status"></div>
+      </div>
+
+      <!-- 默认模型 -->
+      <div class="settings-card">
+        <div class="card-title">默认模型</div>
+        <div class="form-group">
+          <select class="form-input" id="model-select">
+            <option value="deepseek-v4-flash">deepseek-v4-flash</option>
+            <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+          </select>
+          <span class="form-hint">新建对话时使用此模型</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" id="btn-save-model">保存</button>
+        </div>
+      </div>
+
+      <!-- 名称设置 -->
+      <div class="settings-card">
+        <div class="card-title">名称设置</div>
+        <div class="form-group">
+          <label>助手名称</label>
+          <input type="text" class="form-input" id="assistant-name-input" placeholder="DeepSeek">
+        </div>
+        <div class="form-group">
+          <label>用户名称</label>
+          <input type="text" class="form-input" id="user-name-input" placeholder="用户名">
+        </div>
+        <span class="form-hint">对话中气泡将显示这些名称</span>
+        <div class="card-actions">
+          <button class="btn btn-primary" id="btn-save-names">保存</button>
+        </div>
+      </div>
+
+      <!-- System Prompt -->
+      <div class="settings-card">
+        <div class="card-title">System Prompt</div>
+        <div class="form-group">
+          <textarea class="form-input" id="system-prompt-input" rows="5" placeholder="输入系统提示词..."></textarea>
+        </div>
+        <div class="card-actions">
+          <button class="btn" id="btn-reset-prompt">恢复默认</button>
+          <button class="btn btn-primary" id="btn-save-prompt">保存</button>
+        </div>
+      </div>
+
+      <!-- 主题 -->
+      <div class="settings-card">
+        <div class="card-title">主题</div>
+        <div class="form-group">
+          <select class="form-input" id="theme-select">
+            <option value="dark">深色默认</option>
+            <option value="light">浅色</option>
+            <option value="forest">森林</option>
+            <option value="warm">暖色</option>
+            <option value="minimal">极简</option>
+          </select>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" id="btn-save-theme">保存</button>
+        </div>
+      </div>
+
+      <!-- 账户余额 -->
+      <div class="settings-card">
+        <div class="card-title">账户余额</div>
+        <div class="balance-display" id="balance-display">
+          <div class="balance-item">
+            <span class="balance-label">总余额</span>
+            <span class="balance-value" id="bal-total">--</span>
+          </div>
+          <div class="balance-item">
+            <span class="balance-label">已使用</span>
+            <span class="balance-value" id="bal-used">--</span>
+          </div>
+          <div class="balance-item">
+            <span class="balance-label">可用</span>
+            <span class="balance-value" id="bal-available">--</span>
+          </div>
+        </div>
+        <div class="balance-hint" id="balance-hint"></div>
+        <div class="card-actions">
+          <button class="btn" id="btn-refresh-balance">刷新查询</button>
+        </div>
+      </div>
+
+      <!-- 思维深度 -->
+      <div class="settings-card" id="card-effort">
+        <div class="card-title">思维深度</div>
+        <div class="form-group">
+          <span class="form-hint">控制 DeepSeek 推理模型思考的深入程度（仅 deepseek-v4-pro 生效）</span>
+        </div>
+        <div class="effort-options">
+          <label class="effort-option">
+            <input type="radio" name="reasoning_effort" value="low" id="effort-low">
+            <span class="effort-label">
+              <strong>快速</strong>
+              <small>简短思考，响应更快，适合简单问答</small>
+            </span>
+          </label>
+          <label class="effort-option">
+            <input type="radio" name="reasoning_effort" value="medium" id="effort-medium" checked>
+            <span class="effort-label">
+              <strong>平衡</strong>
+              <small>适中的思考深度（默认推荐）</small>
+            </span>
+          </label>
+          <label class="effort-option">
+            <input type="radio" name="reasoning_effort" value="high" id="effort-high">
+            <span class="effort-label">
+              <strong>深度</strong>
+              <small>深度推理，适合复杂问题，耗时较长</small>
+            </span>
+          </label>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary" id="btn-save-effort">保存</button>
+        </div>
+        <div class="card-status" id="effort-status"></div>
+      </div>
+
+      <!-- 记忆管理 -->
+      <div class="settings-card" id="card-memories">
+        <div class="card-title">记忆管理</div>
+        <div class="form-group">
+          <span class="form-hint">AI 会在对话中自动读写这些记忆。你也可以手动管理。</span>
+        </div>
+        <div class="memory-form">
+          <input type="text" class="form-input" id="memory-key-input" placeholder="键名（如：姓名）" maxlength="100">
+          <input type="text" class="form-input" id="memory-value-input" placeholder="内容（如：张三）" maxlength="500">
+          <button class="btn btn-primary btn-sm" id="btn-add-memory">+ 添加</button>
+        </div>
+        <div class="memory-search">
+          <input type="text" class="form-input" id="memory-search-input" placeholder="搜索记忆...">
+        </div>
+        <div class="memory-list" id="memory-list">
+          <!-- JS 动态渲染 -->
+        </div>
+        <div class="card-status" id="memory-status"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>
